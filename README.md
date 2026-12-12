@@ -10,18 +10,19 @@ A one-file portfolio site. Everything is inside `index.html`: the home page, six
 4. [Password protection](#password-protection)
 5. [Change the password or edit a protected case study](#change-the-password-or-edit-a-protected-case-study)
 6. [Replace the resume](#replace-the-resume)
-7. [Edit the rest of the page](#edit-the-rest-of-the-page)
-8. [Hosting](#hosting)
-9. [Privacy and performance](#privacy-and-performance)
-10. [Browser support](#browser-support)
-11. [Known limits](#known-limits)
-12. [File map](#file-map)
+7. [Edit the Recognition section](#edit-the-recognition-section)
+8. [Edit the rest of the page](#edit-the-rest-of-the-page)
+9. [Hosting](#hosting)
+10. [Privacy and performance](#privacy-and-performance)
+11. [Browser support](#browser-support)
+12. [Known limits](#known-limits)
+13. [File map](#file-map)
 
 ## Quick start
 
 - **Open it locally:** double-click `index.html`. It works from a folder on your computer.
 - **Host it:** upload `index.html` to any static host (Vercel, Netlify, GitHub Pages, S3). Keep the name `index.html`. No other file is needed.
-- **Size:** about 9.6 MB. Most of that is images and video. A host that serves gzip or Brotli will send less.
+- **Size:** about 10.8 MB. Most of that is images and video, plus the five Slack screenshots in Recognition. A host that serves gzip or Brotli will send less.
 
 ## What is on the page
 
@@ -36,17 +37,19 @@ The home page runs in this order. The top navigation follows the same order.
 | 5 | How I work: five phases with an animated example | `#process` | Process |
 | 6 | Selected work: six case study cards | `#work` | Work |
 | 7 | Beyond the screen: three industrial design concepts | `#beyond` | |
-| 8 | Coming soon | `#soon` | |
-| 9 | What I bring: four cards | `#capabilities` | |
-| 10 | About: experience, education, awards, certifications, skills, tools, resume download | `#about` | About |
-| 11 | FAQ | `#faq` | FAQ |
-| 12 | Get in touch: email and LinkedIn | `#contact` | Get in touch |
+| 8 | Recognition: three leadership quotes and three launch posts, with the original Slack posts | `#recognition` | Recognition |
+| 9 | Coming soon | `#soon` | |
+| 10 | What I bring: four cards | `#capabilities` | |
+| 11 | About: experience, education, awards, certifications, skills, tools, resume download | `#about` | About |
+| 12 | FAQ | `#faq` | FAQ |
+| 13 | Get in touch: email and LinkedIn | `#contact` | Get in touch |
 
 Other pieces:
 
+- **Recognition popover.** The launch cards and the quote links open the original Slack post full size, with a slim details strip below it. Arrow keys move between the five posts and Escape closes it.
 - **Patent window.** Opens from the hero card, the highlights card and the About section. It closes with the X, Escape, the Close button or a click outside it.
 - **Download resume.** One link, in About. The PDF is embedded in the file (see [Replace the resume](#replace-the-resume)).
-- Every home section is designed to fit one screen on a laptop. About and Selected work are taller on purpose.
+- Every home section is designed to fit one screen on a laptop. About, Selected work and Recognition are taller on purpose.
 
 ## Case studies and links
 
@@ -197,6 +200,36 @@ open('index.html', 'w', encoding='utf-8').write(html)
 - The resume contains your phone number and email, and anyone can download it.
 - A small script next to the link makes it work inside the Claude artifact preview, where plain download links are blocked. Hosted on its own, the link downloads directly.
 
+## Edit the Recognition section
+
+The section is plain HTML inside `<section id="recognition">`, between "Beyond the screen" and the dark teaser. It uses the page's own `.sec`, `.wrap`, `.eyebrow`, `.h2` and `.rv` classes, so the headings, spacing and reveal motion follow the rest of the site.
+
+- **Quotes and launch cards.** Edit the text directly. The three quote cards are `.rec-q`, the three launch cards are `.rec-card`.
+- **Popover details.** The title and the numbered rows in the popover come from a `DATA` object in the last `<script>` of the file. Each post (`note`, `congrats`, `adv`, `buy`, `backup`) has an eyebrow, a tag, a title, a date line and its rows. The row at position 2 is highlighted in blue. `ORDER` sets the order the arrow keys follow.
+- **Replace a screenshot.** The three launch screenshots sit inside `<button data-shot="adv|buy|backup">`. The two quote screenshots sit in `<template id="rec-extra">` with `data-key="note|congrats"`. Each is a WebP data link, about 2,600 px wide. This snippet swaps one:
+
+```python
+import base64, io, re
+from PIL import Image
+
+KEY = 'adv'                       # adv, buy, backup, note or congrats
+im = Image.open('new_screenshot.png').convert('RGB')
+buf = io.BytesIO(); im.save(buf, 'WEBP', quality=84, method=6)
+uri = 'data:image/webp;base64,' + base64.b64encode(buf.getvalue()).decode()
+
+html = open('index.html', encoding='utf-8').read()
+if KEY in ('note', 'congrats'):
+    pat = r'(<img data-key="%s" src=")[^"]+(" )width="\d+" height="\d+"' % KEY
+else:
+    pat = r'(data-shot="%s"[^>]*><img src=")[^"]+(" )width="\d+" height="\d+"' % KEY
+new = re.sub(pat, lambda m: m.group(1) + uri + m.group(2) + 'width="%d" height="%d"' % im.size, html, count=1)
+assert new != html, 'image not found'
+open('index.html', 'w', encoding='utf-8').write(new)
+```
+
+- **Remove a launch.** Delete its `<article class="rec-card">`. The popover would still list it, so also delete its key from `ORDER` and `DATA` in the last script.
+- **Before you publish.** The screenshots show colleagues' names, handles and some internal figures. Hosting them publicly is your decision. If you change your mind, delete the three `.rec-card` articles and the two quote links, or move the section behind the password.
+
 ## Edit the rest of the page
 
 The home page and the two open case studies (Travel and expense, MG Motor) are plain text inside `index.html`. Open the file in a code editor and search for the words you want to change.
@@ -246,6 +279,8 @@ Useful ids and markers if you open the file in an editor.
 | `id=gate-omni`, `-bp`, `-qb`, `-jpmc` | The project windows shown before the password |
 | `id=pw`, `#pw-input`, `#pw-go` | The shared password window |
 | `id=patent` | The patent window |
+| `id=recognition` | The Recognition section |
+| `id=rec-dlg`, `id=rec-extra` | The Recognition popover, and the two stored quote screenshots it uses |
 | `id=resume-dl` | The Download resume link, with the PDF inside |
 | `id=process`, `#viewer`, `#viewer-tabs` | How I work and its animated example |
 | `id=ai`, `#ai-tabs` | AI in the workflow |
