@@ -22,7 +22,7 @@ A one-file portfolio site. Everything is inside `index.html`: the home page, six
 
 - **Open it locally:** double-click `index.html`. It works from a folder on your computer.
 - **Host it:** upload `index.html` to any static host (Vercel, Netlify, GitHub Pages, S3). Keep the name `index.html`. No other file is needed.
-- **Size:** about 10.8 MB. Most of that is images and video, plus the five Slack screenshots in Recognition. A host that serves gzip or Brotli will send less.
+- **Size:** about 11.1 MB. Most of that is images and video, plus the five Slack screenshots in Recognition. A host that serves gzip or Brotli will send less.
 
 ## What is on the page
 
